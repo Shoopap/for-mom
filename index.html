@@ -157,6 +157,13 @@ h2 { margin: 0; font: italic 500 clamp(1.9rem, 5vw, 2.5rem)/1.2 var(--display); 
 .nights span { color: var(--moon); font-style: normal; font-variant-numeric: tabular-nums }
 .big { font: italic 500 clamp(2.2rem, 7vw, 3.4rem)/1.15 var(--display); color: var(--moon); text-wrap: balance }
 
+/* the film */
+.film { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.1rem }
+.film video { width: min(100%, 21rem); aspect-ratio: 9 / 16; background: var(--deep); border: 1px solid var(--gold) }
+.film p { margin: 0; font-style: italic; color: var(--mist) }
+.film a { color: var(--gold) }
+.film .credit { font-size: .85rem; font-style: normal }
+
 /* photo viewer */
 .lb { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
       background: rgba(4, 8, 24, .97); touch-action: none; overscroll-behavior: contain;
@@ -5384,8 +5391,8 @@ html.lenis, html.lenis body { height: auto }
 <button type="button" id="sky-b" aria-pressed="false">Your birthday, 2026</button>
 </div>
 <p class="skynote" id="skynote" aria-live="polite"
-   data-a="Every star is where it was that night."
-   data-b="Our birthdays are six days apart. On yours, the stars come back to almost the same place.">Every star is where it was that night.</p>
+   data-a="Every star is where it was that night. The Moon was high above us."
+   data-b="Our birthdays are six days apart. On yours, the stars come back to almost the same place.">Every star is where it was that night. The Moon was high above us.</p>
 <p class="hint" id="hint" aria-live="polite">Tap the sky to make a wish.</p>
 </header>
 
@@ -5447,14 +5454,26 @@ html.lenis, html.lenis body { height: auto }
 
 <div class="sep" aria-hidden="true"><svg viewBox="-10 -10 20 20"><path d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/></svg></div>
 
+<section class="film narrow">
+<h2>I made you a film</h2>
+<p>It is a minute and a half. Turn your sound up.</p>
+<video controls preload="none" poster="film-poster.jpg" src="film.mp4" onerror="this.closest('section').hidden=true"></video>
+<p><a href="film.mp4" download="for-mom.mp4">Save the film</a> &nbsp;·&nbsp; <a href="sky.png" download="night-sky.png">Save the sky for your lock screen</a></p>
+<p class="credit">Music: “Clair de lune” by Debussy, played by Laurens Goedhart.
+<a href="https://commons.wikimedia.org/?curid=35176940">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Excerpt, level adjusted.</p>
+</section>
+
+<div class="sep" aria-hidden="true"><svg viewBox="-10 -10 20 20"><path d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/></svg></div>
+
 <footer class="end narrow">
 <div class="field" id="field" hidden>
 <canvas id="nightsky" aria-hidden="true"></canvas>
 <i class="tonight" id="tonight"></i><i class="pick" id="pick" hidden></i>
 </div>
 <p class="nights">You have been my mom for <span id="nights">6,569</span> nights.</p>
-<p class="fnote" id="fnote" aria-live="polite" hidden>One star for each night. Tonight is the bright one. Tap any star.</p>
+<p class="fnote" id="fnote" aria-live="polite" hidden>One star for each night. The gold ones are your birthdays. The bright one is tonight. Tap one.</p>
 <p class="big">Happy Birthday, Mom.</p>
+<p class="nights" id="more" hidden>Open this again tomorrow night. There will be one more star.</p>
 </footer>
 </div>
 
@@ -5486,8 +5505,9 @@ html.lenis, html.lenis body { height: auto }
   if (nights > 0 && cv.getContext) {
     setN(nights);
     nEl.setAttribute('data-final', nEl.textContent);
-    field.hidden = false; fnote.hidden = false;
-    var seed = 20081208, pts = [], drawn = 0;
+    field.hidden = false; fnote.hidden = false; byId('more').hidden = false;
+    var seed = 20081208, pts = [], drawn = 0, gold = 0;
+    var bday = function (k) { var d = new Date(2008, 11, 8 + k); return d.getMonth() === 11 && d.getDate() === 2; };
     var rnd = function () { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
                             t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     for (var k = 0; k < nights; k++) {                        /* sunflower spiral, then a small scatter */
@@ -5503,9 +5523,13 @@ html.lenis, html.lenis body { height: auto }
     var plot = function (to) {
       for (; drawn < to; drawn++) {
         var p = pts[drawn];
-        ctx.globalAlpha = p[3]; ctx.beginPath(); ctx.arc(p[0] * px, p[1] * px, p[2] * fine, 0, 6.2832); ctx.fill();
+        var g = bday(drawn);                                  /* her birthdays are gold and larger */
+        ctx.globalAlpha = g ? 1 : p[3]; ctx.fillStyle = g ? '#c9a961' : '#f4f1e6';
+        ctx.shadowColor = '#c9a961'; ctx.shadowBlur = g ? 5 * fine : 0;
+        ctx.beginPath(); ctx.arc(p[0] * px, p[1] * px, g ? 2.6 * fine : p[2] * fine, 0, 6.2832); ctx.fill();
+        gold += g;
       }
-      cv.setAttribute('data-drawn', drawn);
+      cv.setAttribute('data-drawn', drawn); cv.setAttribute('data-gold', gold);
       if (drawn === nights) ton.classList.add('on');
     };
     if ('IntersectionObserver' in window && !calm) {          /* count up, and draw, the first time she reaches it */
@@ -5525,12 +5549,14 @@ html.lenis, html.lenis body { height: auto }
     field.addEventListener('click', function (e) {            /* tap a star: which night is it */
       if (drawn < nights) return;
       var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, best = 0, bd = 9;
-      for (var i = 0; i < nights; i++) { var dx = pts[i][0] - x, dy = pts[i][1] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+      for (var i = 0; i < nights; i++) { var dx = pts[i][0] - x, dy = pts[i][1] - y, d = dx * dx + dy * dy;
+        if (bday(i) && d < .002) d = 0;                       /* a gold star wins a near tap */
+        if (d < bd) { bd = d; best = i; } }
       if (bd > .0016) return;
       pick.style.left = pts[best][0] * 100 + '%'; pick.style.top = pts[best][1] * 100 + '%'; pick.hidden = false;
       fnote.textContent = 'Night ' + (best + 1).toLocaleString('en-US') + ' · ' +
         new Date(2008, 11, 8 + best).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) +
-        (best === nights - 1 ? ' · tonight' : '');
+        (bday(best) ? ' · your birthday' : '') + (best === nights - 1 ? ' · tonight' : '');
     });
   }
 
