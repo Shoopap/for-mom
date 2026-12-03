@@ -5562,8 +5562,8 @@ html.lenis, html.lenis body { height: auto }
           setN(v); plot(v);
           if (q < 1) requestAnimationFrame(tick);
         })(t0);
-      }, { threshold: .4 });
-      io.observe(field);
+      }, { threshold: .1 });
+      io.observe(nEl.parentNode);                             /* the number is above the field: start when she sees it, never show a 0 */
     } else plot(nights);
     field.addEventListener('click', function (e) {            /* tap a star: which night is it */
       if (drawn < nights) return;
