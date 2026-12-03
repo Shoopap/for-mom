@@ -93,9 +93,12 @@ h1 { margin: .6rem 0 0; font: 500 clamp(1.3rem, 2.2vw + .8rem, 1.95rem)/1.35 var
 .sep svg { width: 1.1rem; height: 1.1rem; fill: var(--gold) }
 
 /* letter */
-.letter { display: flex; flex-direction: column; gap: 1.15rem }
-.letter p:first-child { font: italic 500 2.3rem/1.2 var(--display); color: var(--moon) }
-.letter p:last-child { font: italic 500 1.9rem/1.2 var(--display); color: var(--moon) }
+/* the letter sits on a sheet, like the photo prints: a dark page with a thin gold edge */
+.paper { display: flex; flex-direction: column; gap: 1.15rem; margin-top: 1.8rem; padding: clamp(1.5rem, 6vw, 2.8rem);
+         background: rgba(17, 27, 66, .62); border: 1px solid rgba(201, 169, 97, .45); box-shadow: 0 .8rem 2.4rem rgba(0, 0, 0, .35) }
+.paper p { text-wrap: pretty }
+.paper p:first-child { font: italic 500 2.3rem/1.2 var(--display); color: var(--moon) }
+.paper p:last-child { font: italic 500 1.9rem/1.2 var(--display); color: var(--moon); margin-top: .6rem; text-align: right }
 
 /* the letter opens when she lights four stars, one for each thing she does. The script closes it;
    with no script the letter is simply there. */
@@ -123,18 +126,17 @@ h1 { margin: .6rem 0 0; font: 500 clamp(1.3rem, 2.2vw + .8rem, 1.95rem)/1.35 var
         transition: grid-template-rows 1.8s ease, opacity 1.8s ease .3s }
 .fold.open { grid-template-rows: 1fr; visibility: visible; opacity: 1 }
 .fold > .letter { overflow: hidden; min-height: 0 }
-.fold > .letter p:first-child { margin-top: 2.2rem }
 .fold.open > .letter p { animation: lift 1.2s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(.35s + var(--i, 0) * .16s) }
 
 /* photos */
 h2 { margin: 0; font: italic 500 clamp(1.9rem, 5vw, 2.5rem)/1.2 var(--display); color: var(--moon); text-align: center; text-wrap: balance }
 .photos { display: flex; flex-direction: column; gap: 1.8rem; min-width: 0 }
-.grid { columns: 1; column-gap: 1.1rem }
-@media (min-width: 720px) { .grid { columns: 2 } }
+.photos > p { text-align: center; font-style: italic; color: var(--mist); font-size: 1.05rem; margin-top: -1.2rem }
+.grid { --g: clamp(.55rem, 2.4vw, 1.1rem); columns: 2; column-gap: var(--g) }
 @media (min-width: 1100px) { .grid { columns: 3 } }
-.grid.js { columns: auto; display: flex; gap: 1.1rem; align-items: flex-start }
-.mcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1.1rem }
-.grid figure { margin: 0 0 1.1rem; break-inside: avoid; padding: .42rem; background: var(--deep); cursor: zoom-in;
+.grid.js { columns: auto; display: flex; gap: var(--g); align-items: flex-start }
+.mcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--g) }
+.grid figure { margin: 0 0 var(--g); break-inside: avoid; padding: clamp(.22rem, 1vw, .42rem); background: var(--deep); cursor: zoom-in;
                border: 1px solid rgba(201, 169, 97, .55); box-shadow: 0 .6rem 1.8rem rgba(0, 0, 0, .35);
                transition: transform .35s ease, border-color .35s ease; -webkit-tap-highlight-color: transparent }
 .grid.js figure { margin: 0 }
@@ -155,14 +157,26 @@ h2 { margin: 0; font: italic 500 clamp(1.9rem, 5vw, 2.5rem)/1.2 var(--display); 
 .fnote { font-style: italic; color: var(--gold); font-size: 1.02rem; min-height: 1.7em; text-wrap: balance }
 .nights { font-style: italic; color: var(--mist) }
 .nights span { color: var(--moon); font-style: normal; font-variant-numeric: tabular-nums }
+.count { font-size: 1.3rem; line-height: 1.3 }
+.count span { display: block; font: 400 clamp(3.6rem, 17vw, 5.2rem)/1.05 var(--body); font-variant-numeric: lining-nums tabular-nums }
+.end .big { margin-top: 1.6rem }
+.keep { display: flex; flex-direction: column; align-items: center; gap: .8rem; margin-top: 2.4rem; width: 100% }
+.keep h2 { font-size: 1.7rem; margin-bottom: .2rem }
+.keep a { display: flex; align-items: center; justify-content: center; width: min(100%, 19rem); min-height: 3rem; box-sizing: border-box;
+          padding: .5rem 1.2rem; border: 1px solid var(--gold); border-radius: 2rem; color: var(--moon); font-style: italic;
+          font-size: 1.08rem; line-height: 1.2; text-decoration: none; transition: background-color .3s, color .3s }
+.keep a:hover, .keep a:active { background: var(--gold); color: var(--night) }
+.keep small { color: var(--mist); font-size: .85rem; line-height: 1.5; margin-top: 1.6rem; text-wrap: balance }
+.keep small a { display: inline; width: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; color: var(--gold);
+                font-size: inherit; font-style: normal; text-decoration: underline }
+.keep small a:hover { background: none; color: var(--moon) }
 .big { font: italic 500 clamp(2.2rem, 7vw, 3.4rem)/1.15 var(--display); color: var(--moon); text-wrap: balance }
 
 /* the film */
 .film { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.1rem }
 .film video { width: min(100%, 21rem); aspect-ratio: 9 / 16; background: var(--deep); border: 1px solid var(--gold) }
-.film p { margin: 0; font-style: italic; color: var(--mist) }
-.film a { color: var(--gold) }
-.film .credit { font-size: .85rem; font-style: normal }
+.film p { margin: -.5rem 0 .4rem; font-style: italic; color: var(--mist); font-size: 1.05rem }
+.film video { box-shadow: 0 .8rem 2.4rem rgba(0, 0, 0, .4) }
 
 /* photo viewer */
 .lb { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
@@ -5414,7 +5428,7 @@ html.lenis, html.lenis body { height: auto }
 <button type="button" class="skip" id="skip">or open it now</button>
 </div>
 <div id="fold">
-<div class="letter">
+<div class="letter"><div class="paper">
 <p>Mom,</p>
 <p>Happy Birthday.</p>
 <p>This is the sky from the night you became my mom. Every star was in this exact place above us.</p>
@@ -5424,14 +5438,23 @@ html.lenis, html.lenis body { height: auto }
 <p>One day I hope I can take care of you the way you take care of me.</p>
 <p>I love you, Mom.</p>
 <p>Your son, Christian</p>
+</div></div>
 </div>
-</div>
+</section>
+
+<div class="sep" aria-hidden="true"><svg viewBox="-10 -10 20 20"><path d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/></svg></div>
+
+<section class="film narrow">
+<h2>I made you a film.</h2>
+<p>It is a minute and a half. Turn your sound up.</p>
+<video controls preload="none" poster="film-poster.jpg" src="film.mp4" onerror="this.closest('section').hidden=true"></video>
 </section>
 
 <div class="sep" aria-hidden="true"><svg viewBox="-10 -10 20 20"><path d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/></svg></div>
 
 <section class="photos">
 <h2>You and me</h2>
+<p>Tap a photo to see it larger.</p>
 <div class="grid">
 <figure><img src="photos/01.jpg" width="1600" height="1200" alt="A photo of Mom and Christian" loading="lazy" decoding="async"></figure>
 <figure><img src="photos/02.jpg" width="960" height="720" alt="A photo of Mom and Christian" loading="lazy" decoding="async"></figure>
@@ -5454,26 +5477,22 @@ html.lenis, html.lenis body { height: auto }
 
 <div class="sep" aria-hidden="true"><svg viewBox="-10 -10 20 20"><path d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/></svg></div>
 
-<section class="film narrow">
-<h2>I made you a film</h2>
-<p>It is a minute and a half. Turn your sound up.</p>
-<video controls preload="none" poster="film-poster.jpg" src="film.mp4" onerror="this.closest('section').hidden=true"></video>
-<p><a href="film.mp4" download="for-mom.mp4">Save the film</a> &nbsp;·&nbsp; <a href="sky.png" download="night-sky.png">Save the sky for your lock screen</a></p>
-<p class="credit">Music: “Clair de lune” by Debussy, played by Laurens Goedhart.
-<a href="https://commons.wikimedia.org/?curid=35176940">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Excerpt, level adjusted.</p>
-</section>
-
-<div class="sep" aria-hidden="true"><svg viewBox="-10 -10 20 20"><path d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/></svg></div>
-
 <footer class="end narrow">
+<p class="nights count">You have been my mom for <span id="nights">6,569</span> nights.</p>
 <div class="field" id="field" hidden>
 <canvas id="nightsky" aria-hidden="true"></canvas>
 <i class="tonight" id="tonight"></i><i class="pick" id="pick" hidden></i>
 </div>
-<p class="nights">You have been my mom for <span id="nights">6,569</span> nights.</p>
 <p class="fnote" id="fnote" aria-live="polite" hidden>One star for each night. The gold ones are your birthdays. The bright one is tonight. Tap one.</p>
 <p class="big">Happy Birthday, Mom.</p>
 <p class="nights" id="more" hidden>Open this again tomorrow night. There will be one more star.</p>
+<div class="keep">
+<h2>For you to keep</h2>
+<a href="film.mp4" download="for-mom.mp4">Save the film</a>
+<a href="sky.png" download="night-sky.png">Save the sky for your lock screen</a>
+<small>Music in the film: “Clair de lune” by Debussy, played by Laurens Goedhart.
+<a href="https://commons.wikimedia.org/?curid=35176940">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Excerpt, level adjusted.</small>
+</div>
 </footer>
 </div>
 
@@ -5639,7 +5658,7 @@ html.lenis, html.lenis body { height: auto }
   var figs = [].slice.call(grid.querySelectorAll('figure')), last = 0;
   figs.forEach(function (f) { f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', 'Open photo'); });
   function lay() {
-    var w = grid.clientWidth, n = w >= 900 ? 3 : w >= 600 ? 2 : 1;
+    var w = grid.clientWidth, n = w >= 900 ? 3 : 2;      /* two columns on a phone: the wall is half as long, a tap opens a photo full size */
     if (n === last) return;
     last = n;
     grid.textContent = '';
